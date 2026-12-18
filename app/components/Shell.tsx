@@ -4,7 +4,7 @@ import { Modal, Pressable, ScrollView, useWindowDimensions, View } from "react-n
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useStore } from "@/lib/store";
 import { counts, streak } from "@/lib/stats";
-import { useColors } from "@/lib/theme";
+import { radius, shadow, useColors } from "@/lib/theme";
 import { Icon, IconName } from "./Icon";
 import { RecordPanel } from "./RecordPanel";
 import { IconButton, T } from "./ui";
@@ -33,10 +33,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return (
       <Pressable key={n.href} onPress={() => router.navigate(n.href)} accessibilityRole="link" accessibilityLabel={n.label}
         accessibilityState={{ selected: on }}
-        style={{ width: wide ? 56 : 60, height: wide ? 56 : 48, borderRadius: 18, alignItems: "center", justifyContent: "center",
-          backgroundColor: on ? c.lav : "transparent" }}>
-        <Icon name={n.icon} color={on ? c.violet : c.mute} size={22} />
-        {!wide && <T size={10} color={on ? c.violet : c.mute}>{n.label}</T>}
+        style={wide
+          ? { width: 196, height: 46, borderRadius: radius.control, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14,
+              backgroundColor: on ? c.violet : "transparent" }
+          : { width: 60, height: 48, borderRadius: radius.control, alignItems: "center", justifyContent: "center" }}>
+        <Icon name={n.icon} color={wide ? (on ? "#fff" : "rgba(255,255,255,0.6)") : on ? c.violet : c.mute} size={wide ? 20 : 22} strokeWidth={on ? 2.2 : 1.8} />
+        <T size={wide ? 15 : 10} w={on ? "semibold" : "medium"} color={wide ? (on ? "#fff" : "rgba(255,255,255,0.65)") : on ? c.violet : c.mute}>{n.label}</T>
       </Pressable>
     );
   });
@@ -44,36 +46,42 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const header = (
     <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 22 }}>
       <View style={{ flex: 1 }}>
-        <T w="bold" size={wide ? 32 : 26} style={{ letterSpacing: -0.8, lineHeight: wide ? 38 : 32 }}>Hey {name},</T>
-        <T color={c.mute} size={14}>{k.due ? `오늘 복습할 표현이 ${k.due}개 있어요` : "오늘 복습은 끝! 새 표현을 추가해 볼까요?"}</T>
+        <T w="bold" size={wide ? 32 : 26} style={{ letterSpacing: -0.8, lineHeight: wide ? 38 : 32 }}>Hey, {name}</T>
+        <T w="semibold" color={c.pinkD} size={14}>{k.due ? `오늘 복습할 표현이 ${k.due}개 있어요` : "오늘 복습은 끝! 새 표현을 추가해 볼까요?"}</T>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: c.pink, borderRadius: 14, height: 44, paddingHorizontal: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: c.pink, borderRadius: radius.control, height: 44, paddingHorizontal: 12 }}>
         <Icon name="flame" color={c.pinkD} size={18} />
         <T w="bold" color={c.pinkD}>{streak(activity)}일</T>
       </View>
       <Pressable onPress={() => setPanel(true)} accessibilityRole="button" accessibilityLabel="내 기록 열기"
-        style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: c.lav, borderRadius: 14, height: 44, paddingHorizontal: wide ? 14 : 12 }}>
-        <Icon name="left" color={c.violet} size={18} />
-        {wide && <T w="semibold" color={c.violet}>내 기록</T>}
+        style={[{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: c.shell, borderRadius: radius.control, height: 44, paddingHorizontal: wide ? 14 : 12 }, shadow]}>
+        <Icon name="left" color={c.ink} size={18} />
+        {wide && <T w="semibold">내 기록</T>}
       </Pressable>
     </View>
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: wide ? c.bg : c.shell }}>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right"]}>
-        <View style={{ flex: 1, flexDirection: "row", margin: wide ? 20 : 0, backgroundColor: c.shell, borderRadius: wide ? 32 : 0, overflow: "hidden" }}>
+        <View style={{ flex: 1, flexDirection: "row" }}>
           {wide && (
-            <View style={{ width: 88, alignItems: "center", paddingVertical: 26, gap: 10 }}>
-              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.violet, alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-                <Icon name="book" color={c.onViolet} size={22} />
+            <View style={{ width: 228, backgroundColor: c.navy, paddingVertical: 28, paddingHorizontal: 16, gap: 6 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 6, marginBottom: 28 }}>
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.pinkD, alignItems: "center", justifyContent: "center" }}>
+                  <T w="bold" color="#fff" size={16}>w</T>
+                </View>
+                <T w="bold" color="#fff" size={19}>wordnerd</T>
               </View>
               {nav}
               <View style={{ flex: 1 }} />
-              <IconButton name="logout" label="로그아웃" onPress={signOut} />
+              <Pressable onPress={signOut} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, height: 44 }}>
+                <Icon name="logout" color="rgba(255,255,255,0.6)" size={20} />
+                <T size={14} color="rgba(255,255,255,0.65)">로그아웃</T>
+              </Pressable>
             </View>
           )}
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: wide ? 32 : 18, paddingLeft: wide ? 16 : 18, paddingBottom: 40 }}
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: wide ? 32 : 18, paddingLeft: wide ? 36 : 18, paddingBottom: 40 }}
             keyboardShouldPersistTaps="handled">
             {/* content column: centered, capped width on large screens */}
             <View style={{ width: "100%", maxWidth: 1280, alignSelf: "center" }}>
@@ -83,7 +91,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </ScrollView>
         </View>
         {!wide && (
-          <View style={{ flexDirection: "row", justifyContent: "space-around", paddingTop: 6, paddingBottom: 10, borderTopWidth: 1.5, borderColor: c.line, backgroundColor: c.shell }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-around", paddingTop: 6, paddingBottom: 10, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.shell }}>
             {nav}
           </View>
         )}
@@ -91,8 +99,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <Modal visible={panel} transparent animationType="fade" onRequestClose={() => setPanel(false)}>
         <View style={{ flex: 1, flexDirection: "row" }}>
-          <Pressable style={{ flex: 1, backgroundColor: "rgba(30,27,46,0.25)" }} onPress={() => setPanel(false)} accessibilityLabel="닫기" />
-          <View style={{ width: Math.min(400, width * 0.92), backgroundColor: c.shell }}>
+          <Pressable style={{ flex: 1, backgroundColor: "rgba(27,35,64,0.35)" }} onPress={() => setPanel(false)} accessibilityLabel="닫기" />
+          <View style={{ width: Math.min(400, width * 0.92), backgroundColor: c.bg }}>
             <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom", "right"]}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 18, paddingBottom: 6 }}>
                 <IconButton name="right" label="닫기" onPress={() => setPanel(false)} />

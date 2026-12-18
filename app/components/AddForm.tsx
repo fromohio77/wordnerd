@@ -36,8 +36,8 @@ export function AddForm({ compact = false }: { compact?: boolean }) {
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: compact ? "row" : "column", gap: 10, flexWrap: compact ? "wrap" : "nowrap" }}>
         <Input value={text} onChangeText={setText} multiline placeholder={"예) Phone it in\n예) I wouldn't count on it: 너무 기대하진 마"}
-          style={[{ minHeight: compact ? 48 : 90, textAlignVertical: "top" }, !compact && { backgroundColor: c.shell }, compact && { flex: 2, minWidth: 240 }]} accessibilityLabel="표현" />
-        <Input value={memo} onChangeText={setMemo} placeholder="예) 넷플 Suits에서 들음" style={compact ? { flex: 1, minWidth: 160 } : { backgroundColor: c.shell }}
+          style={[{ minHeight: compact ? 48 : 90, textAlignVertical: "top" },  compact && { flex: 2, minWidth: 240, backgroundColor: c.shell }]} accessibilityLabel="표현" />
+        <Input value={memo} onChangeText={setMemo} placeholder="예) 넷플 Suits에서 들음" style={compact ? { flex: 1, minWidth: 160, backgroundColor: c.shell } : undefined}
           accessibilityLabel="메모" />
         {compact && <Button label="추가" kind="primary" onPress={submit} loading={busy} />}
       </View>

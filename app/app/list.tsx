@@ -5,7 +5,7 @@ import { Icon } from "@/components/Icon";
 import { Dropdown } from "@/components/Dropdown";
 import { Button, IconButton, Input, T } from "@/components/ui";
 import { meaningOf, useStore, Word } from "@/lib/store";
-import { useColors } from "@/lib/theme";
+import { shadow, useColors } from "@/lib/theme";
 
 const SORTS = [["new", "추가순"], ["starred", "헷갈림"]] as const;
 type Sort = (typeof SORTS)[number][0];
@@ -39,16 +39,16 @@ export default function List() {
       <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap", alignItems: "center", zIndex: 10 }}>
         <View style={{ flex: 1, minWidth: 240, justifyContent: "center" }}>
           <View style={{ position: "absolute", left: 14, zIndex: 1 }}><Icon name="search" color={c.mute} size={18} /></View>
-          <Input value={q} onChangeText={setQ} placeholder="표현이나 뜻으로 검색" style={{ paddingLeft: 42 }} accessibilityLabel="검색" />
+          <Input value={q} onChangeText={setQ} placeholder="표현이나 뜻으로 검색" style={{ paddingLeft: 42, backgroundColor: c.shell }} accessibilityLabel="검색" />
         </View>
         <Dropdown label="정렬" value={sort} options={SORTS} onChange={setSort} />
       </View>
 
       <AddForm compact />
 
-      <View style={{ borderWidth: 1.5, borderColor: c.line, borderRadius: 18, overflow: "hidden", backgroundColor: c.shell }}>
+      <View style={[{ borderRadius: 16, overflow: "hidden", backgroundColor: c.shell }, shadow]}>
         {wide && (
-          <View style={{ flexDirection: "row", backgroundColor: c.soft, borderBottomWidth: 1.5, borderColor: c.line, paddingVertical: 10, paddingHorizontal: 8 }}>
+          <View style={{ flexDirection: "row", backgroundColor: c.soft, borderBottomWidth: 1, borderColor: c.line, paddingVertical: 10, paddingHorizontal: 8 }}>
             <View style={{ flexDirection: "row", flex: cols.phrase }}>
               <View style={{ width: cols.star }} />
               <View style={{ flex: 1, paddingHorizontal: 8 }}><T w="semibold" size={12} color={c.mute}>표현</T></View>
@@ -69,7 +69,7 @@ export default function List() {
         {rows.map((w, i) => editing === w.id ? (
           <EditRow key={w.id} w={w} onDone={() => setEditing(null)} save={(patch) => updateWord(w.id, patch)} />
         ) : (
-          <View key={w.id} style={{ flexDirection: wide ? "row" : "column", borderTopWidth: i ? 1.5 : 0, borderColor: c.line, paddingVertical: 12, paddingHorizontal: 8, gap: wide ? 0 : 6 }}>
+          <View key={w.id} style={{ flexDirection: wide ? "row" : "column", borderTopWidth: i ? 1 : 0, borderColor: c.line, paddingVertical: 12, paddingHorizontal: 8, gap: wide ? 0 : 6 }}>
             <View style={{ flexDirection: "row", alignItems: "flex-start", width: wide ? undefined : "100%", flex: wide ? cols.phrase : undefined }}>
               <View style={{ width: cols.star, alignItems: "center" }}>
                 <IconButton name="star" label={w.starred ? "헷갈림 표시 해제" : "헷갈림 표시"} active={w.starred} fill={w.starred}
@@ -128,7 +128,7 @@ function EditRow({ w, onDone, save }: { w: Word; onDone: () => void; save: (p: {
   const [meaning, setMeaning] = useState(meaningOf(w));
   const [memo, setMemo] = useState(w.memo);
   return (
-    <View style={{ padding: 12, gap: 8, borderTopWidth: 1.5, borderColor: c.line, backgroundColor: c.soft }}>
+    <View style={{ padding: 12, gap: 8, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.soft }}>
       <Input value={phrase} onChangeText={setPhrase} placeholder="표현" style={{ backgroundColor: c.shell }} />
       <Input value={meaning} onChangeText={setMeaning} placeholder="뜻" style={{ backgroundColor: c.shell }} />
       <Input value={memo} onChangeText={setMemo} placeholder="메모" style={{ backgroundColor: c.shell }} />

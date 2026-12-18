@@ -23,21 +23,21 @@ export function RealSentences() {
   const saved = new Set(sentences.map((s) => s.sentence.trim().toLowerCase()));
 
   return (
-    <Box style={{ backgroundColor: c.shell, borderWidth: 1.5, borderColor: c.line }}>
-      <H2 right={<View style={{ borderWidth: 1.5, borderColor: c.line, borderRadius: 18 }}><IconButton name="refresh" label="다시 찾기" onPress={() => setSeed((s) => s + 1)} /></View>}>실제로 쓰인 문장</H2>
+    <Box>
+      <H2 right={<View style={{ backgroundColor: c.soft, borderRadius: 10 }}><IconButton name="refresh" label="다시 찾기" onPress={() => setSeed((s) => s + 1)} /></View>}>실제로 쓰인 문장</H2>
       {!picks.length && <T size={13} color={c.mute}>저장한 표현이 들어간 실제 문장이 코퍼스에 아직 없어요.</T>}
       {picks.map((e, k) => {
         const on = saved.has(e.en.trim().toLowerCase());
         return (
           <View key={e.en} style={{ flexDirection: "row", gap: 12, paddingVertical: 12, borderTopWidth: k ? 1.5 : 0, borderColor: c.line }}>
             <View style={{ flex: 1, gap: 2 }}>
-              <T w="semibold" size={13} color={c.violet}>{e.phrase}</T>
+              <T w="semibold" size={13} color={c.pinkD}>{e.phrase}</T>
               <T size={15}>{e.en}</T>
               {!!e.ko && <T size={13} color={c.mute}>{e.ko}</T>}
               {!!e.source_ref && <T size={12} color={c.mute} onPress={() => Linking.openURL(e.source_ref!)}>Tatoeba · {e.license} ↗</T>}
             </View>
-            <View style={{ borderWidth: 1.5, borderColor: c.line, borderRadius: 20, alignSelf: "flex-start", backgroundColor: on ? c.lav : c.shell }}>
-              <IconButton name={on ? "check" : "plus"} label={on ? "저장됨" : "예문 Library에 저장"} size={38} color={c.violet}
+            <View style={{ borderRadius: 20, alignSelf: "flex-start", backgroundColor: c.pink }}>
+              <IconButton name={on ? "check" : "plus"} label={on ? "저장됨" : "예문 Library에 저장"} size={38} color={c.pinkD}
                 onPress={on ? undefined : () => addSentence({ sentence: e.en, phrase: e.phrase, source: "Tatoeba", url: e.source_ref, license: e.license })} />
             </View>
           </View>

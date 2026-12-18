@@ -19,8 +19,8 @@ export function Recommendations() {
   };
 
   return (
-    <Box style={{ backgroundColor: c.shell, borderWidth: 1.5, borderColor: c.line }}>
-      <H2 right={<View style={{ borderWidth: 1.5, borderColor: c.line, borderRadius: 18 }}><IconButton name="refresh" label="새로 추천" onPress={() => loadRecs(true)} /></View>}>이런 표현은 어때요?</H2>
+    <Box>
+      <H2 right={<View style={{ backgroundColor: c.soft, borderRadius: 10 }}><IconButton name="refresh" label="새로 추천" onPress={() => loadRecs(true)} /></View>}>이런 표현은 어때요?</H2>
       {recsLoading && <ActivityIndicator color={c.violet} style={{ marginVertical: 24 }} />}
       {!recsLoading && recs?.length === 0 && <T size={13} color={c.mute}>아직 추천할 표현이 없어요. 표현을 몇 개 더 저장해 보세요.</T>}
       {!recsLoading && recs?.map((r, k) => {
@@ -44,7 +44,7 @@ export function Recommendations() {
                 </View>
               )}
             </View>
-            <View style={{ backgroundColor: done ? c.lav : c.shell, borderWidth: 1.5, borderColor: c.line, borderRadius: 20, alignSelf: "flex-start" }}>
+            <View style={{ backgroundColor: c.lav, borderRadius: 20, alignSelf: "flex-start" }}>
               {saving === r.expression_id ? <ActivityIndicator color={c.violet} style={{ width: 40, height: 40 }} /> :
                 <IconButton name={done ? "check" : "plus"} label={done ? "저장됨" : "단어장에 저장"} size={40}
                   color={c.violet} onPress={done ? undefined : () => save(r)} />}

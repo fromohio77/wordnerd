@@ -77,11 +77,11 @@ export default function Cards() {
   return (
     <View style={{ maxWidth: 660, width: "100%", alignSelf: "center", gap: 14 }}>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <View style={{ flexDirection: "row", backgroundColor: c.soft, borderRadius: 16, padding: 4, gap: 4 }}>
+        <View style={{ flexDirection: "row", backgroundColor: c.shell, borderRadius: 12, padding: 4, gap: 4, borderWidth: 1, borderColor: c.line }}>
           {(["flip", "quiz"] as const).map((m) => (
             <Pressable key={m} onPress={() => setMode(m)} accessibilityRole="button" accessibilityState={{ selected: mode === m }}
-              style={{ paddingHorizontal: 16, minHeight: 36, justifyContent: "center", borderRadius: 12, backgroundColor: mode === m ? c.ink : "transparent" }}>
-              <T w="semibold" size={14} color={mode === m ? c.shell : c.mute}>{m === "flip" ? "플래시카드" : "퀴즈"}</T>
+              style={{ paddingHorizontal: 16, minHeight: 36, justifyContent: "center", borderRadius: 12, backgroundColor: mode === m ? c.violet : "transparent" }}>
+              <T w="semibold" size={14} color={mode === m ? c.onViolet : c.mute}>{m === "flip" ? "플래시카드" : "퀴즈"}</T>
             </Pressable>
           ))}
         </View>
@@ -91,25 +91,25 @@ export default function Cards() {
         <Button small label={rev ? "표현 → 뜻" : "뜻 → 표현"} onPress={() => { setRev(!rev); setFlipped(false); }} />
         <Button small label="섞기" onPress={build} />
       </View>
-      <View style={{ height: 8, backgroundColor: c.soft, borderRadius: 8, overflow: "hidden" }}>
+      <View style={{ height: 8, backgroundColor: c.line, borderRadius: 8, overflow: "hidden" }}>
         <View style={{ width: `${n ? (Math.min(i, n) / n) * 100 : 0}%`, height: "100%", backgroundColor: c.violet }} />
       </View>
       <T size={13} color={c.mute}>{done ? "" : `${i + 1} / ${n}`}{mode === "quiz" && n ? ` · 점수 ${score}` : ""}</T>
 
       <Pressable onPress={() => mode === "flip" && !done && setFlipped((f) => !f)} accessibilityRole="button" accessibilityLabel="카드 뒤집기"
-        style={{ backgroundColor: flipped || pick ? c.soft : c.lav, borderRadius: 30, minHeight: 300, padding: 28, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: c.line }}>
+        style={{ backgroundColor: flipped || pick || done || !cur ? c.shell : c.violet, borderRadius: 16, minHeight: 300, padding: 28, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: c.line }}>
         {done || !cur ? (
           <View style={{ alignItems: "center", gap: 8 }}>
             <T w="bold" size={30}>{n ? (mode === "quiz" ? `${score} / ${n}` : "끝!") : "카드가 없어요"}</T>
             <T color={c.mute}>{n ? "\"섞기\"를 눌러 한 번 더 해볼까요?" : deck === "due" ? "오늘 복습할 카드를 다 봤어요." : "다른 필터를 골라보세요."}</T>
           </View>
         ) : mode === "quiz" && withMeaning.length < 4 ? (
-          <T w="semibold" size={20} style={{ textAlign: "center" }}>퀴즈는 뜻이 있는 표현이 4개 이상일 때 할 수 있어요</T>
+          <T w="semibold" size={20} color="#fff" style={{ textAlign: "center" }}>퀴즈는 뜻이 있는 표현이 4개 이상일 때 할 수 있어요</T>
         ) : (
           <View style={{ alignItems: "center", gap: 10 }}>
-            <T w="bold" size={flipped && !rev ? 26 : 32} style={{ textAlign: "center", letterSpacing: -0.6, lineHeight: 40 }}>{flipped ? back : front}</T>
-            {mode === "flip" && !flipped && <T color={c.mute}>눌러서 확인</T>}
-            {mode === "quiz" && !pick && <T color={c.mute}>{rev ? "맞는 표현을 고르세요" : "맞는 뜻을 고르세요"}</T>}
+            <T w="bold" size={flipped && !rev ? 26 : 32} color={flipped || pick ? c.ink : "#fff"} style={{ textAlign: "center", letterSpacing: -0.6, lineHeight: 40 }}>{flipped ? back : front}</T>
+            {mode === "flip" && !flipped && <T color="rgba(255,255,255,0.75)">눌러서 확인</T>}
+            {mode === "quiz" && !pick && <T color="rgba(255,255,255,0.75)">{rev ? "맞는 표현을 고르세요" : "맞는 뜻을 고르세요"}</T>}
             {(flipped || pick) && !!ex && (
               <T size={15} style={{ textAlign: "center" }}>{ex.en}{ex.ko ? <T size={14} color={c.mute}>{"\n"}{ex.ko}</T> : null}</T>
             )}

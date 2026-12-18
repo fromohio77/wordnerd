@@ -34,7 +34,7 @@ export function RecordPanel({ onNavigate }: { onNavigate?: () => void }) {
           <T w="bold" size={28}>{k.known}</T>
           <T size={13} color={c.mute}>/ {k.total}개 외웠어요 · {pct}%</T>
         </View>
-        <View style={{ height: 8, backgroundColor: c.shell, borderRadius: 8, overflow: "hidden" }}>
+        <View style={{ height: 8, backgroundColor: c.soft, borderRadius: 8, overflow: "hidden" }}>
           <View style={{ width: `${pct}%`, height: "100%", backgroundColor: c.violet, borderRadius: 8 }} />
         </View>
         <View style={{ flexDirection: "row", gap: 14, flexWrap: "wrap", marginTop: 12 }}>
@@ -55,7 +55,7 @@ export function RecordPanel({ onNavigate }: { onNavigate?: () => void }) {
             return (
               <View key={d.day} style={{ alignItems: "center", gap: 6 }}>
                 <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center",
-                  backgroundColor: on ? c.violet : c.shell, borderWidth: 1.5, borderColor: on || d.isToday ? c.violet : c.line }}>
+                  backgroundColor: on ? c.violet : c.soft, borderWidth: 1.5, borderColor: on || d.isToday ? c.violet : c.line }}>
                   {on && <Icon name="check" size={14} color={c.onViolet} strokeWidth={2.6} />}
                 </View>
                 <T size={12} w={d.isToday ? "semibold" : "regular"} color={d.isToday ? c.ink : c.mute}>{d.label}</T>
@@ -70,7 +70,7 @@ export function RecordPanel({ onNavigate }: { onNavigate?: () => void }) {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
           <View style={{ width: 96, height: 96 }}>
             <Svg width={96} height={96} viewBox="0 0 100 100" style={{ transform: [{ rotate: "-90deg" }] }}>
-              <Circle cx={50} cy={50} r={R} stroke={c.shell} strokeWidth={11} fill="none" />
+              <Circle cx={50} cy={50} r={R} stroke={c.soft} strokeWidth={11} fill="none" />
               <Circle cx={50} cy={50} r={R} stroke={c.violet} strokeWidth={11} fill="none" strokeLinecap="round"
                 strokeDasharray={`${C}`} strokeDashoffset={C * (1 - g)} />
             </Svg>
@@ -102,7 +102,7 @@ export function RecordPanel({ onNavigate }: { onNavigate?: () => void }) {
             const v = d.data?.reviews ?? 0;
             return (
               <View key={d.day} style={{ flex: 1, height: "100%", gap: 6 }}>
-                <View style={{ flex: 1, backgroundColor: c.shell, borderRadius: 10, overflow: "hidden", justifyContent: "flex-end" }}>
+                <View style={{ flex: 1, backgroundColor: c.soft, borderRadius: 10, overflow: "hidden", justifyContent: "flex-end" }}>
                   <View style={{ height: `${(v / maxR) * 100}%`, backgroundColor: d.isToday ? c.violet : c.lav, borderRadius: 10 }} />
                 </View>
                 <T size={11} color={d.isToday ? c.ink : c.mute} style={{ textAlign: "center" }}>{d.label}</T>
@@ -117,8 +117,8 @@ export function RecordPanel({ onNavigate }: { onNavigate?: () => void }) {
         <View style={{ gap: 8 }}>
           {tasks.map((t) => (
             <Pressable key={t.title} onPress={() => go(t.href)} accessibilityRole="link"
-              style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, backgroundColor: c.shell }}>
-              <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: c.lav, alignItems: "center", justifyContent: "center" }}>
+              style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, backgroundColor: c.soft }}>
+              <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: c.shell, alignItems: "center", justifyContent: "center" }}>
                 <Icon name={t.icon} size={18} color={c.violet} />
               </View>
               <View style={{ flex: 1 }}>
@@ -141,7 +141,7 @@ function Stepper({ label, onPress }: { label: string; onPress: () => void }) {
   const c = useColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label === "+" ? "목표 늘리기" : "목표 줄이기"}
-      style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.shell, alignItems: "center", justifyContent: "center" }}>
+      style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.soft, alignItems: "center", justifyContent: "center" }}>
       <T w="semibold">{label}</T>
     </Pressable>
   );

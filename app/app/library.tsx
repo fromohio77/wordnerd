@@ -3,7 +3,7 @@ import { Linking, useWindowDimensions, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { Button, IconButton, Input, T } from "@/components/ui";
 import { useStore } from "@/lib/store";
-import { useColors } from "@/lib/theme";
+import { shadow, useColors } from "@/lib/theme";
 
 /** 예문 Library: real sentences the user saved from the corpus or typed in. */
 export default function Library() {
@@ -34,18 +34,18 @@ export default function Library() {
     <View style={{ gap: 14 }}>
       <View style={{ justifyContent: "center" }}>
         <View style={{ position: "absolute", left: 14, zIndex: 1 }}><Icon name="search" color={c.mute} size={18} /></View>
-        <Input value={q} onChangeText={setQ} placeholder="문장이나 표현으로 검색" style={{ paddingLeft: 42 }} accessibilityLabel="예문 검색" />
+        <Input value={q} onChangeText={setQ} placeholder="문장이나 표현으로 검색" style={{ paddingLeft: 42, backgroundColor: c.shell }} accessibilityLabel="예문 검색" />
       </View>
       <View style={{ flexDirection: wide ? "row" : "column", gap: 10 }}>
-        <Input value={sentence} onChangeText={setSentence} placeholder="예) He grew up on a farm, which explains a lot." style={{ flex: 2.2 }} accessibilityLabel="문장" />
-        <Input value={phrase} onChangeText={setPhrase} placeholder="예) That explains a lot" style={{ flex: 1 }} accessibilityLabel="표현" />
-        <Input value={src} onChangeText={setSrc} placeholder="예) https://… 또는 넷플 Suits" style={{ flex: 1.2 }} accessibilityLabel="출처" autoCapitalize="none" />
+        <Input value={sentence} onChangeText={setSentence} placeholder="예) He grew up on a farm, which explains a lot." style={{ flex: 2.2, backgroundColor: c.shell }} accessibilityLabel="문장" />
+        <Input value={phrase} onChangeText={setPhrase} placeholder="예) That explains a lot" style={{ flex: 1, backgroundColor: c.shell }} accessibilityLabel="표현" />
+        <Input value={src} onChangeText={setSrc} placeholder="예) https://… 또는 넷플 Suits" style={{ flex: 1.2, backgroundColor: c.shell }} accessibilityLabel="출처" autoCapitalize="none" />
         <Button label="추가" kind="primary" onPress={add} loading={busy} />
       </View>
 
-      <View style={{ borderWidth: 1.5, borderColor: c.line, borderRadius: 18, overflow: "hidden", backgroundColor: c.shell }}>
+      <View style={[{ borderRadius: 16, overflow: "hidden", backgroundColor: c.shell }, shadow]}>
         {wide && (
-          <View style={{ flexDirection: "row", backgroundColor: c.soft, borderBottomWidth: 1.5, borderColor: c.line, paddingVertical: 10, paddingHorizontal: 8 }}>
+          <View style={{ flexDirection: "row", backgroundColor: c.soft, borderBottomWidth: 1, borderColor: c.line, paddingVertical: 10, paddingHorizontal: 8 }}>
             {(["문장", "표현", "출처", "저장일"] as const).map((h, i) => (
               <View key={h} style={{ flex: [col.s, col.p, col.src, col.d][i], paddingHorizontal: 8 }}><T w="semibold" size={12} color={c.mute}>{h}</T></View>
             ))}
@@ -63,7 +63,7 @@ export default function Library() {
             ? <T size={13} color={c.mute} onPress={() => Linking.openURL(s.url!)} style={{ textDecorationLine: "underline" }}>{s.source || hostname(s.url)} ↗</T>
             : <T size={13} color={c.mute}>{s.source}</T>;
           return wide ? (
-            <View key={s.id} style={{ flexDirection: "row", alignItems: "flex-start", borderTopWidth: i ? 1.5 : 0, borderColor: c.line, paddingVertical: 12, paddingHorizontal: 8 }}>
+            <View key={s.id} style={{ flexDirection: "row", alignItems: "flex-start", borderTopWidth: i ? 1 : 0, borderColor: c.line, paddingVertical: 12, paddingHorizontal: 8 }}>
               <View style={{ flex: col.s, paddingHorizontal: 8, paddingTop: 6 }}><T size={15}>{s.sentence}</T></View>
               <View style={{ flex: col.p, paddingHorizontal: 8, paddingTop: 6 }}><T w="semibold">{s.phrase}</T></View>
               <View style={{ flex: col.src, paddingHorizontal: 8, paddingTop: 7 }}>{source}</View>
@@ -71,7 +71,7 @@ export default function Library() {
               <View style={{ width: col.a }}><IconButton name="bin" label="삭제" onPress={() => deleteSentence(s.id)} /></View>
             </View>
           ) : (
-            <View key={s.id} style={{ borderTopWidth: i ? 1.5 : 0, borderColor: c.line, padding: 14, gap: 4 }}>
+            <View key={s.id} style={{ borderTopWidth: i ? 1 : 0, borderColor: c.line, padding: 14, gap: 4 }}>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 <T size={15} style={{ flex: 1 }}>{s.sentence}</T>
                 <IconButton name="bin" label="삭제" onPress={() => deleteSentence(s.id)} />

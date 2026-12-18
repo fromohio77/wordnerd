@@ -3,7 +3,7 @@ import { Platform, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { Button, Chip, T } from "@/components/ui";
 import { useStore } from "@/lib/store";
-import { useColors } from "@/lib/theme";
+import { shadow, useColors } from "@/lib/theme";
 
 const PRESETS = [["25/5", 25, 5], ["50/10", 50, 10], ["15/3", 15, 3]] as const;
 const R = 52, C = 2 * Math.PI * R;
@@ -49,13 +49,13 @@ export default function Timer() {
   const col = mode === "focus" ? c.violet : c.mintD;
 
   return (
-    <View style={{ maxWidth: 520, width: "100%", alignSelf: "center", alignItems: "center", gap: 18, backgroundColor: c.soft, borderRadius: 30, padding: 28 }}>
+    <View style={{ maxWidth: 520, width: "100%", alignSelf: "center", alignItems: "center", gap: 18, backgroundColor: c.shell, borderRadius: 16, padding: 28, ...shadow }}>
       <View style={{ flexDirection: "row", gap: 6 }}>
         {PRESETS.map(([l], k) => <Chip key={l} label={`${l}분`} on={p === k} onPress={() => { setP(k); reset("focus", k); }} />)}
       </View>
       <View style={{ width: 280, height: 280 }}>
         <Svg width={280} height={280} viewBox="0 0 120 120" style={{ transform: [{ rotate: "-90deg" }] }}>
-          <Circle cx={60} cy={60} r={R} stroke={c.shell} strokeWidth={10} fill="none" />
+          <Circle cx={60} cy={60} r={R} stroke={c.soft} strokeWidth={10} fill="none" />
           <Circle cx={60} cy={60} r={R} stroke={col} strokeWidth={10} fill="none" strokeLinecap="round" strokeDasharray={`${C}`} strokeDashoffset={C * (1 - left / total)} />
         </Svg>
         <View style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" }}>
@@ -65,8 +65,8 @@ export default function Timer() {
       </View>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
         <Button label={running ? "일시정지" : "시작"} kind="primary" onPress={toggle} style={{ minWidth: 130 }} />
-        <Button label="처음부터" onPress={() => reset(mode)} style={{ backgroundColor: c.shell }} />
-        <Button label="건너뛰기" onPress={() => reset(mode === "focus" ? "break" : "focus")} style={{ backgroundColor: c.shell }} />
+        <Button label="처음부터" onPress={() => reset(mode)} style={{ backgroundColor: c.soft }} />
+        <Button label="건너뛰기" onPress={() => reset(mode === "focus" ? "break" : "focus")} style={{ backgroundColor: c.soft }} />
       </View>
       <T size={13} color={c.mute}>오늘 집중 {today}회</T>
     </View>
