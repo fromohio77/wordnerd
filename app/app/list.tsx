@@ -14,7 +14,15 @@ export default function List() {
   const c = useColors();
   const { width } = useWindowDimensions();
   const wide = width >= 760;
-  const { words, loading, updateWord, deleteWord, restoreWord } = useStore();
+  const { words, loading, updateWord, deleteWord, restoreWord, refillWord } = useStore();
+  const [filling, setFilling] = useState<string | null>(null);
+  const [fillMsg, setFillMsg] = useState<Record<string, string>>({});
+  const refill = async (id: string) => {
+    setFilling(id);
+    const r = await refillWord(id);
+    setFilling(null);
+    setFillMsg((m) => ({ ...m, [id]: r === "none" ? "사전에 없고 자동 채우기(LLM 키)가 아직 꺼져 있어요. 연필을 눌러 뜻을 직접 적을 수 있어요." : r === "error" ? "채우지 못했어요. 잠시 후 다시 해주세요." : "" }));
+  };
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("new");
   const [editing, setEditing] = useState<string | null>(null);
@@ -82,6 +90,12 @@ export default function List() {
             </View>
             <View style={{ flex: wide ? cols.meaning : undefined, paddingHorizontal: 8, paddingLeft: wide ? 8 : cols.star + 8, paddingTop: wide ? 6 : 0 }}>
               <T size={14}>{meaningOf(w) || "—"}</T>
+              {!w.expression_id && (
+                <T size={12} w="semibold" color={c.violet} onPress={filling ? undefined : () => refill(w.id)} style={{ marginTop: 4 }}>
+                  {filling === w.id ? "채우는 중…" : "↻ 뜻·예문 채우기"}
+                </T>
+              )}
+              {!!fillMsg[w.id] && <T size={12} color={c.mute} style={{ marginTop: 2 }}>{fillMsg[w.id]}</T>}
               {!!w.expressions?.nuance_ko && <T size={12} color={c.mute}>{w.expressions.nuance_ko}</T>}
             </View>
             <View style={{ flex: wide ? cols.ex : undefined, paddingHorizontal: 8, paddingLeft: wide ? 8 : cols.star + 8, paddingTop: wide ? 6 : 0, gap: 8 }}>

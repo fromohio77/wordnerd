@@ -1,4 +1,5 @@
-// POST /functions/v1/enrich   { text: string, memo?: string }
+// POST /functions/v1/enrich   { text: string, memo?: string }   add one or many expressions
+//                              { word_id: string }               fill in a saved word that has no catalog entry yet
 // Adds one or many expressions to the signed-in user's list.
 //
 // For each parsed line:
@@ -8,7 +9,7 @@
 //   3. otherwise the word is saved with only the user's own meaning           -> source "none"
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { admin, cors, currentUser, embed, embeddingText, json } from "../_shared/clients.ts";
-import { normalizePhrase, parseLines } from "../_shared/parse.ts";
+import { normalizePhrase, parseLines, splitMeaning } from "../_shared/parse.ts";
 import { generateEntries, llmConfigured } from "../_shared/llm.ts";
 
 const MAX_LINES = 50;
@@ -24,13 +25,29 @@ Deno.serve(async (req) => {
   const user = await currentUser(req);
   if (!user) return json({ error: "unauthorized" }, 401);
 
-  let body: { text?: string; memo?: string };
+  let body: { text?: string; memo?: string; word_id?: string };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
-  const items = parseLines(String(body.text ?? "")).slice(0, MAX_LINES);
+  const db = admin();
+
+  // refill mode: one existing word of this user
+  let refill: { id: string; phrase: string; meaning: string | null } | null = null;
+  if (body.word_id) {
+    const { data } = await db.from("user_words").select("id, phrase, meaning").eq("id", body.word_id).eq("user_id", user.id).maybeSingle();
+    if (!data) return json({ error: "not_found" }, 404);
+    refill = data;
+    // words saved before "phrase (뜻)" was understood: split them now
+    if (refill && !refill.meaning) {
+      const sp = splitMeaning(refill.phrase);
+      if (sp.meaning) {
+        await db.from("user_words").update({ phrase: sp.phrase, meaning: sp.meaning }).eq("id", refill.id);
+        refill = { ...refill, phrase: sp.phrase, meaning: sp.meaning };
+      }
+    }
+  }
+  const items = refill ? [{ phrase: refill.phrase, meaning: refill.meaning ?? "" }] : parseLines(String(body.text ?? "")).slice(0, MAX_LINES);
   if (items.length === 0) return json({ error: "empty" }, 400);
   const memo = items.length === 1 ? String(body.memo ?? "").slice(0, 500) : "";
 
-  const db = admin();
   const found = new Map<string, Exp>();
   const source = new Map<string, "catalog" | "llm" | "none">();
 
@@ -77,6 +94,14 @@ Deno.serve(async (req) => {
     misses = items.filter((it) => !found.has(it.phrase)).map((it) => it.phrase);
   }
   for (const p of misses) source.set(p, "none");
+
+  if (refill) {
+    const exp = found.get(refill.phrase);
+    if (exp) {
+      await db.from("user_words").update({ expression_id: exp.id, meaning: refill.meaning || exp.meaning_ko }).eq("id", refill.id);
+    }
+    return json({ refilled: Boolean(exp), source: source.get(refill.phrase), phrase: refill.phrase, meaning: refill.meaning });
+  }
 
   // 3. save to the user's list (existing entries are left as they are)
   const rows = items.map((it) => {

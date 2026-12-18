@@ -67,6 +67,7 @@ type Store = {
   setPrefs: (p: Partial<Prefs>) => Promise<void>;
   setName: (name: string) => Promise<void>;
   deleteAccount: () => Promise<boolean>;
+  refillWord: (id: string) => Promise<"catalog" | "llm" | "none" | "error">;
   addSentence: (s: { sentence: string; phrase?: string; source?: string; url?: string | null; license?: string | null }) => Promise<boolean>;
   deleteSentence: (id: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -229,6 +230,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (data.user) setSession((s) => (s ? { ...s, user: data.user } : s));
   };
 
+  const refillWord: Store["refillWord"] = async (id) => {
+    const { data, error } = await supabase.functions.invoke("enrich", { body: { word_id: id } });
+    if (error) return "error";
+    await reload();
+    return (data?.source ?? "none") as "catalog" | "llm" | "none";
+  };
+
   const deleteAccount: Store["deleteAccount"] = async () => {
     const { error } = await supabase.functions.invoke("delete-account", { body: {} });
     if (error) return false;
@@ -243,7 +251,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Store>(
     () => ({
       session, ready, words, loading, activity, goal, recs, recsLoading, error,
-      reload, addWords, updateWord, deleteWord, restoreWord, review, setGoal, logFocus, loadRecs, saveRec, sentences, addSentence, deleteSentence, prefs, setPrefs, setName, deleteAccount, signOut,
+      reload, addWords, updateWord, deleteWord, restoreWord, review, setGoal, logFocus, loadRecs, saveRec, sentences, addSentence, deleteSentence, prefs, setPrefs, setName, deleteAccount, refillWord, signOut,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [session, ready, words, loading, activity, goal, recs, recsLoading, error, sentences, prefs],
