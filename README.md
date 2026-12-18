@@ -7,6 +7,7 @@ An app that collects the English expressions you learn, fills in meanings and ex
 - **Word Card**: flashcards and a 4-choice quiz → next review date is set with SM-2 spaced repetition
 - **예문 Library**: a collection of saved real sentences (add your own or save from the corpus)
 - **Timer**: pomodoro
+- **Settings**: name, daily goal, accent color & highlighter color, sign out, account deletion, data-source credits
 - **내 기록 (my stats)**: progress, this week, daily goal, review stats, today's tasks
 
 **No end user's Claude/LLM tokens are used.** Meanings, examples and real sentences come from a self-built dictionary/corpus database. The LLM is called **only when the dictionary doesn't have an expression**, from the server, with the operator's own API key; the result is cached and shared with every user.
@@ -100,6 +101,7 @@ npx supabase secrets set LLM_MODEL=claude-haiku-5-5 LLM_DAILY_CALLS_PER_USER=20
 
 npx supabase functions deploy enrich
 npx supabase functions deploy recommend
+npx supabase functions deploy delete-account   # in-app account deletion (required for App Store review)
 ```
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically by Supabase, so you don't set them.
 

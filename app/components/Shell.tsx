@@ -28,6 +28,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const k = counts(words);
   const name = (session?.user.user_metadata?.name as string | undefined) ?? session?.user.email?.split("@")[0] ?? "";
 
+  const avatar = (size: number) => (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.violet, alignItems: "center", justifyContent: "center" }}>
+      <T w="bold" size={size * 0.42} color={c.onViolet}>{(name || "?").trim().charAt(0).toUpperCase()}</T>
+    </View>
+  );
+
   const nav = NAV.map((n) => {
     const on = n.href === "/" ? path === "/" : path.startsWith(n.href);
     return (
@@ -58,6 +64,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <Icon name="left" color={c.ink} size={16} />
         {wide && <T w="semibold" size={14}>내 기록</T>}
       </Pressable>
+      {!wide && (
+        <Pressable onPress={() => router.navigate("/settings")} accessibilityRole="link" accessibilityLabel="설정">{avatar(38)}</Pressable>
+      )}
     </View>
   );
 
@@ -75,9 +84,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </View>
               {nav}
               <View style={{ flex: 1 }} />
-              <Pressable onPress={signOut} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, height: 40 }}>
-                <Icon name="logout" color={c.mute} size={18} />
-                <T size={14} color={c.mute}>로그아웃</T>
+              <Pressable onPress={() => router.navigate("/settings")} accessibilityRole="link" accessibilityLabel="설정"
+                style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 8, borderRadius: radius.control,
+                  backgroundColor: path.startsWith("/settings") ? c.lav : "transparent" }}>
+                {avatar(32)}
+                <View style={{ flex: 1 }}>
+                  <T w="semibold" size={14} numberOfLines={1}>{name}</T>
+                  <T size={11} color={c.mute} numberOfLines={1}>설정</T>
+                </View>
+                <Icon name="gear" size={16} color={c.mute} />
               </Pressable>
             </View>
           )}
@@ -105,7 +120,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 18, paddingBottom: 6 }}>
                 <IconButton name="right" label="닫기" onPress={() => setPanel(false)} />
                 <T w="bold" size={20} style={{ flex: 1 }}>내 기록</T>
-                {!wide && <IconButton name="logout" label="로그아웃" onPress={() => { setPanel(false); signOut(); }} />}
               </View>
               <ScrollView contentContainerStyle={{ padding: 18, paddingTop: 8 }}>
                 <RecordPanel onNavigate={() => setPanel(false)} />

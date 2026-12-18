@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
+import { Highlight } from "@/components/Highlight";
 import { Button, Chip, T } from "@/components/ui";
 import { isDue } from "@/lib/srs";
 import { meaningOf, useStore, Word } from "@/lib/store";
@@ -97,19 +98,23 @@ export default function Cards() {
       <T size={13} color={c.mute}>{done ? "" : `${i + 1} / ${n}`}{mode === "quiz" && n ? ` · 점수 ${score}` : ""}</T>
 
       <Pressable onPress={() => mode === "flip" && !done && setFlipped((f) => !f)} accessibilityRole="button" accessibilityLabel="카드 뒤집기"
-        style={{ backgroundColor: flipped || pick || done || !cur ? c.shell : c.violet, borderRadius: 12, minHeight: 300, padding: 28, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: c.line }}>
+        style={{ backgroundColor: flipped || pick || done || !cur ? c.shell : c.lav, borderRadius: 12, minHeight: 300, padding: 28, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: c.line }}>
         {done || !cur ? (
           <View style={{ alignItems: "center", gap: 8 }}>
             <T w="bold" size={30}>{n ? (mode === "quiz" ? `${score} / ${n}` : "끝!") : "카드가 없어요"}</T>
             <T color={c.mute}>{n ? "\"섞기\"를 눌러 한 번 더 해볼까요?" : deck === "due" ? "오늘 복습할 카드를 다 봤어요." : "다른 필터를 골라보세요."}</T>
           </View>
         ) : mode === "quiz" && withMeaning.length < 4 ? (
-          <T w="semibold" size={20} color="#fff" style={{ textAlign: "center" }}>퀴즈는 뜻이 있는 표현이 4개 이상일 때 할 수 있어요</T>
+          <T w="semibold" size={20} style={{ textAlign: "center" }}>퀴즈는 뜻이 있는 표현이 4개 이상일 때 할 수 있어요</T>
         ) : (
           <View style={{ alignItems: "center", gap: 10 }}>
-            <T w="bold" size={flipped && !rev ? 26 : 32} color={flipped || pick ? c.ink : "#fff"} style={{ textAlign: "center", letterSpacing: -0.6, lineHeight: 40 }}>{flipped ? back : front}</T>
-            {mode === "flip" && !flipped && <T color="rgba(255,255,255,0.75)">눌러서 확인</T>}
-            {mode === "quiz" && !pick && <T color="rgba(255,255,255,0.75)">{rev ? "맞는 표현을 고르세요" : "맞는 뜻을 고르세요"}</T>}
+            {flipped || pick || rev ? (
+              <T w="bold" size={flipped && !rev ? 26 : 32} style={{ textAlign: "center", letterSpacing: -0.6, lineHeight: 40 }}>{flipped ? back : front}</T>
+            ) : (
+              <Highlight size={34} center>{front ?? ""}</Highlight>
+            )}
+            {mode === "flip" && !flipped && <T color={c.mute}>눌러서 확인</T>}
+            {mode === "quiz" && !pick && <T color={c.mute}>{rev ? "맞는 표현을 고르세요" : "맞는 뜻을 고르세요"}</T>}
             {(flipped || pick) && !!ex && (
               <T size={15} style={{ textAlign: "center" }}>{ex.en}{ex.ko ? <T size={14} color={c.mute}>{"\n"}{ex.ko}</T> : null}</T>
             )}

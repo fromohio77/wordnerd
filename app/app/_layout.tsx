@@ -1,3 +1,4 @@
+import React from "react";
 import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -6,7 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Login } from "@/components/Login";
 import { Shell } from "@/components/Shell";
 import { StoreProvider, useStore } from "@/lib/store";
-import { fontFiles, useColors } from "@/lib/theme";
+import { fontFiles, PrefsContext, useColors } from "@/lib/theme";
 
 function Gate() {
   const c = useColors();
@@ -22,14 +23,21 @@ function Gate() {
   );
 }
 
+function Themed({ children }: { children: React.ReactNode }) {
+  const { prefs } = useStore();
+  return <PrefsContext.Provider value={prefs}>{children}</PrefsContext.Provider>;
+}
+
 export default function RootLayout() {
   const [loaded] = useFonts(fontFiles);
   if (!loaded) return null;
   return (
     <SafeAreaProvider>
       <StoreProvider>
-        <StatusBar style="auto" />
-        <Gate />
+        <Themed>
+          <StatusBar style="auto" />
+          <Gate />
+        </Themed>
       </StoreProvider>
     </SafeAreaProvider>
   );

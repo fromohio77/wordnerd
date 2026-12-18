@@ -1,6 +1,7 @@
 import { Session } from "@supabase/supabase-js";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { schedule } from "./srs";
+import { DEFAULT_PREFS, Prefs } from "./theme";
 import { supabase } from "./supabase";
 
 export type Example = { en: string; ko: string | null; source: string; source_ref: string | null; license: string | null };
@@ -62,6 +63,10 @@ type Store = {
   loadRecs: (refresh?: boolean) => Promise<void>;
   saveRec: (r: Rec) => Promise<void>;
   sentences: Sentence[];
+  prefs: Prefs;
+  setPrefs: (p: Partial<Prefs>) => Promise<void>;
+  setName: (name: string) => Promise<void>;
+  deleteAccount: () => Promise<boolean>;
   addSentence: (s: { sentence: string; phrase?: string; source?: string; url?: string | null; license?: string | null }) => Promise<boolean>;
   deleteSentence: (id: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -89,6 +94,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [recsLoading, setRecsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentences, setSentences] = useState<Sentence[]>([]);
+  const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -109,20 +115,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     const [w, st, ss] = await Promise.all([
       supabase.from("user_words").select(WORD_SELECT).order("created_at", { ascending: false }),
-      supabase.from("settings").select("daily_goal").maybeSingle(),
+      supabase.from("settings").select("daily_goal, accent, highlight").maybeSingle(),
       supabase.from("saved_sentences").select("*").order("created_at", { ascending: false }),
     ]);
     if (Array.isArray(ss.data)) setSentences(ss.data as Sentence[]);
     if (w.error) setError("표현을 불러오지 못했어요.");
     else setWords((w.data ?? []) as unknown as Word[]);
     if (st.data?.daily_goal) setGoalState(st.data.daily_goal);
+    if (st.data) setPrefsState({ accent: st.data.accent ?? DEFAULT_PREFS.accent, highlight: st.data.highlight ?? DEFAULT_PREFS.highlight });
     await loadActivity();
     setLoading(false);
   }, [loadActivity]);
 
   useEffect(() => {
     if (session) reload();
-    else { setWords([]); setActivity([]); setRecs(null); }
+    else { setWords([]); setActivity([]); setRecs(null); setPrefsState(DEFAULT_PREFS); }
   }, [session, reload]);
 
   const addWords: Store["addWords"] = async (text, memo) => {
@@ -175,7 +182,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const v = Math.max(1, Math.min(200, n));
     setGoalState(v);
     const uid = session?.user.id;
-    if (uid) await supabase.from("settings").upsert({ user_id: uid, daily_goal: v });
+    if (uid) await supabase.from("settings").upsert({ user_id: uid, daily_goal: v, ...prefs });
   };
 
   const logFocus: Store["logFocus"] = async (minutes) => {
@@ -210,6 +217,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     await supabase.from("saved_sentences").delete().eq("id", id);
   };
 
+  const setPrefs: Store["setPrefs"] = async (p) => {
+    const next = { ...prefs, ...p };
+    setPrefsState(next);
+    const uid = session?.user.id;
+    if (uid) await supabase.from("settings").upsert({ user_id: uid, daily_goal: goal, ...next });
+  };
+
+  const setName: Store["setName"] = async (name) => {
+    const { data } = await supabase.auth.updateUser({ data: { name: name.trim() } });
+    if (data.user) setSession((s) => (s ? { ...s, user: data.user } : s));
+  };
+
+  const deleteAccount: Store["deleteAccount"] = async () => {
+    const { error } = await supabase.functions.invoke("delete-account", { body: {} });
+    if (error) return false;
+    await supabase.auth.signOut();
+    return true;
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
   };
@@ -217,10 +243,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Store>(
     () => ({
       session, ready, words, loading, activity, goal, recs, recsLoading, error,
-      reload, addWords, updateWord, deleteWord, restoreWord, review, setGoal, logFocus, loadRecs, saveRec, sentences, addSentence, deleteSentence, signOut,
+      reload, addWords, updateWord, deleteWord, restoreWord, review, setGoal, logFocus, loadRecs, saveRec, sentences, addSentence, deleteSentence, prefs, setPrefs, setName, deleteAccount, signOut,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [session, ready, words, loading, activity, goal, recs, recsLoading, error, sentences],
+    [session, ready, words, loading, activity, goal, recs, recsLoading, error, sentences, prefs],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

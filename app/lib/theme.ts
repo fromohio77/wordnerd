@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 import { Platform, useColorScheme, ViewStyle } from "react-native";
 
 // wordnerd palette: lavender primary, deep plum ink, pink accent. Small radii, typographic hierarchy.
@@ -38,8 +39,30 @@ const dark: typeof light = {
 };
 export type Colors = typeof light;
 
-export function useColors(): Colors {
-  return useColorScheme() === "dark" ? dark : light;
+/** User display preferences (settings screen). */
+export type Prefs = { accent: string; highlight: string };
+export const DEFAULT_PREFS: Prefs = { accent: "#7b6cf0", highlight: "#e4ff6e" };
+export const PrefsContext = createContext<Prefs>(DEFAULT_PREFS);
+
+export const ACCENTS = [
+  ["#7b6cf0", "라벤더"], ["#4f7cff", "블루"], ["#17a27a", "그린"], ["#e0569b", "핑크"], ["#f08a24", "오렌지"], ["#1e1b2e", "잉크"],
+] as const;
+export const HIGHLIGHTS = [
+  ["#e4ff6e", "라임"], ["#ffe066", "옐로"], ["#ffc2dd", "핑크"], ["#c8bfff", "라벤더"], ["#b5f0d6", "민트"],
+] as const;
+
+/** Mix a hex color with white (light theme) or the dark surface (dark theme). */
+function tint(hex: string, amount: number, base: string): string {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [a, b] = [p(hex), p(base)];
+  return "#" + a.map((v, i) => Math.round(v * amount + b[i] * (1 - amount)).toString(16).padStart(2, "0")).join("");
+}
+
+export function useColors(): Colors & { highlight: string } {
+  const scheme = useColorScheme() === "dark" ? dark : light;
+  const { accent, highlight } = useContext(PrefsContext);
+  if (accent === DEFAULT_PREFS.accent) return { ...scheme, highlight };
+  return { ...scheme, violet: accent, lav: tint(accent, 0.13, scheme === dark ? "#1d1a27" : "#ffffff"), highlight };
 }
 
 export const radius = { card: 12, control: 10, chip: 6 };
