@@ -72,14 +72,24 @@ npx supabase db push --remote                      # applies supabase/migrations
 ```
 ✅ Check: in the dashboard's **Table Editor** you see `expressions`, `examples`, `user_words`, `reviews`, `saved_sentences`, etc.
 
-### 4. Set up login (email code)
+### 4. Set up login
 
-1. **Authentication → Providers → Email** enabled.
-2. **Authentication → Email Templates → Magic Link**: add `{{ .Token }}` to the body so a 6-digit code is sent.
+**For testing (no SMTP yet): email link login**
+1. **Authentication → Sign In / Providers → Email**: confirm "Enable magic links and email OTP" is on. Setting **Email OTP length** to 6 is recommended (the app accepts 6–8).
+2. **Authentication → URL Configuration**
+   - Site URL: `http://localhost:8081`
+   - Add `http://localhost:8081` to Redirect URLs as well
+3. Logging in on the website sends an email with a link → clicking it in the same browser logs you in.
+
+**Before launch: custom SMTP → switch to email code**
+Supabase only lets you edit email templates once custom SMTP is connected.
+1. Get SMTP details from a mail service (e.g. Resend) → enter them in **Authentication → Emails → Set up SMTP**.
+2. **Emails → Magic link or OTP** template body: put the code in with `{{ .Token }}`.
    e.g. `<p>wordnerd 로그인 코드: <b>{{ .Token }}</b></p>`
-3. The built-in email sender has a very low hourly limit. Before a real launch, connect your own SMTP (e.g. Resend, SES) under **Authentication → SMTP**.
+3. The iOS app uses the code login (it can't receive the link), so **this step is required for the iOS release**.
+4. After deploying the website, add the real address to Site URL / Redirect URLs too.
 
-✅ Check: after step 7 you can get a code by email and log in.
+✅ Check: after step 7 you can log in via the email link (testing) or the code (after SMTP).
 
 ### 5. Deploy the server functions
 

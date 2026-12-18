@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
+
+const redirectTo = Platform.OS === "web" && typeof window !== "undefined" ? window.location.origin : undefined;
 import { configured, supabase } from "@/lib/supabase";
 import { useColors } from "@/lib/theme";
 import { Icon } from "./Icon";
@@ -18,7 +20,7 @@ export function Login() {
   const send = async () => {
     if (!/^\S+@\S+\.\S+$/.test(email)) return setMsg("이메일 주소를 확인해 주세요.");
     setBusy(true); setMsg("");
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: redirectTo, data: name.trim() ? { name: name.trim() } : undefined } });
     setBusy(false);
     if (error) return setMsg("코드를 보내지 못했어요. 잠시 후 다시 해주세요.");
     setStep("code");
@@ -48,7 +50,7 @@ export function Login() {
           </>
         ) : (
           <>
-            <T size={14}>{email}로 보낸 코드(6~8자리)를 입력하세요.</T>
+            <T size={14}>{email}로 메일을 보냈어요.{"\n"}메일의 로그인 링크를 누르거나, 메일에 코드가 있으면 아래에 입력하세요.</T>
             <Input value={code} onChangeText={setCode} placeholder="123456" keyboardType="number-pad" autoComplete="one-time-code" maxLength={8} onSubmitEditing={verify} />
             <Button label="로그인" kind="primary" onPress={verify} loading={busy} />
             <Button label="이메일 다시 입력" kind="ghost" onPress={() => { setStep("email"); setCode(""); }} />
