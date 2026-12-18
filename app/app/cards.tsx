@@ -77,10 +77,10 @@ export default function Cards() {
   return (
     <View style={{ maxWidth: 660, width: "100%", alignSelf: "center", gap: 14 }}>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <View style={{ flexDirection: "row", backgroundColor: c.shell, borderRadius: 12, padding: 4, gap: 4, borderWidth: 1, borderColor: c.line }}>
+        <View style={{ flexDirection: "row", backgroundColor: c.shell, borderRadius: 10, padding: 3, gap: 3, borderWidth: 1, borderColor: c.line }}>
           {(["flip", "quiz"] as const).map((m) => (
             <Pressable key={m} onPress={() => setMode(m)} accessibilityRole="button" accessibilityState={{ selected: mode === m }}
-              style={{ paddingHorizontal: 16, minHeight: 36, justifyContent: "center", borderRadius: 12, backgroundColor: mode === m ? c.violet : "transparent" }}>
+              style={{ paddingHorizontal: 14, minHeight: 32, justifyContent: "center", borderRadius: 8, backgroundColor: mode === m ? c.violet : "transparent" }}>
               <T w="semibold" size={14} color={mode === m ? c.onViolet : c.mute}>{m === "flip" ? "플래시카드" : "퀴즈"}</T>
             </Pressable>
           ))}
@@ -97,7 +97,7 @@ export default function Cards() {
       <T size={13} color={c.mute}>{done ? "" : `${i + 1} / ${n}`}{mode === "quiz" && n ? ` · 점수 ${score}` : ""}</T>
 
       <Pressable onPress={() => mode === "flip" && !done && setFlipped((f) => !f)} accessibilityRole="button" accessibilityLabel="카드 뒤집기"
-        style={{ backgroundColor: flipped || pick || done || !cur ? c.shell : c.violet, borderRadius: 16, minHeight: 300, padding: 28, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: c.line }}>
+        style={{ backgroundColor: flipped || pick || done || !cur ? c.shell : c.violet, borderRadius: 12, minHeight: 300, padding: 28, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: c.line }}>
         {done || !cur ? (
           <View style={{ alignItems: "center", gap: 8 }}>
             <T w="bold" size={30}>{n ? (mode === "quiz" ? `${score} / ${n}` : "끝!") : "카드가 없어요"}</T>
@@ -129,7 +129,7 @@ export default function Cards() {
             const right = pick && o.id === cur.id, wrong = pick === o.id && o.id !== cur.id;
             return (
               <Pressable key={o.id} disabled={!!pick} onPress={() => answer(o)} accessibilityRole="button"
-                style={{ minHeight: 54, borderRadius: 14, paddingHorizontal: 18, justifyContent: "center", borderWidth: 1.5,
+                style={{ minHeight: 48, borderRadius: 10, paddingHorizontal: 16, justifyContent: "center", borderWidth: 1,
                   borderColor: right ? c.mintD : wrong ? c.pinkD : c.line, backgroundColor: right ? c.soft : wrong ? c.pink : c.shell }}>
                 <T w="medium">{k + 1}. {rev ? o.phrase : meaningOf(o)}</T>
               </Pressable>

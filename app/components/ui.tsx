@@ -16,7 +16,7 @@ export function T({ w = "regular", size = 15, color, style, ...rest }: TextProps
 export function H2({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <View style={s.h2}>
-      <T w="bold" size={18} style={{ letterSpacing: -0.3, flex: 1 }}>{children}</T>
+      <T w="bold" size={17} style={{ letterSpacing: -0.3, flex: 1 }}>{children}</T>
       {right}
     </View>
   );
@@ -24,7 +24,7 @@ export function H2({ children, right }: { children: React.ReactNode; right?: Rea
 
 export function Box({ style, ...rest }: ViewProps) {
   const c = useColors();
-  return <View {...rest} style={[{ backgroundColor: c.shell, borderRadius: radius.card, padding: 20 }, shadow, style]} />;
+  return <View {...rest} style={[{ backgroundColor: c.shell, borderRadius: radius.card, padding: 18, borderWidth: 1, borderColor: c.line }, shadow, style]} />;
 }
 
 type BtnProps = {
@@ -41,7 +41,7 @@ export function Button({ label, onPress, kind = "soft", disabled, loading, style
       onPress={onPress}
       disabled={disabled || loading}
       style={({ pressed }) => [
-        { backgroundColor: bg, borderWidth: kind === "soft" ? 1 : 0, borderColor: c.line, minHeight: small ? 36 : 46, paddingHorizontal: small ? 12 : 18, borderRadius: radius.control,
+        { backgroundColor: bg, borderWidth: kind === "soft" ? 1 : 0, borderColor: c.line, minHeight: small ? 34 : 42, paddingHorizontal: small ? 10 : 16, borderRadius: radius.control,
           alignItems: "center", justifyContent: "center", flexDirection: "row", opacity: disabled ? 0.5 : pressed ? 0.8 : 1 },
         style,
       ]}
@@ -51,7 +51,7 @@ export function Button({ label, onPress, kind = "soft", disabled, loading, style
   );
 }
 
-export function IconButton({ name, onPress, color, active, label, size = 36, fill }: {
+export function IconButton({ name, onPress, color, active, label, size = 32, fill }: {
   name: IconName; onPress?: () => void; color?: string; active?: boolean; label: string; size?: number; fill?: boolean;
 }) {
   const c = useColors();
@@ -66,7 +66,7 @@ export function IconButton({ name, onPress, color, active, label, size = 36, fil
         backgroundColor: pressed || hovered ? c.soft : "transparent",
       })}
     >
-      <Icon name={name} size={18} color={color ?? (active ? c.violet : c.mute)} fill={fill} />
+      <Icon name={name} size={17} color={color ?? (active ? c.violet : c.mute)} fill={fill} />
     </Pressable>
   );
 }
@@ -78,9 +78,9 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       onPress={onPress}
-      style={{ backgroundColor: on ? c.violet : c.shell, borderWidth: 1, borderColor: on ? c.violet : c.line, borderRadius: radius.chip, paddingHorizontal: 14, minHeight: 38, justifyContent: "center" }}
+      style={{ backgroundColor: on ? c.violet : c.shell, borderWidth: 1, borderColor: on ? c.violet : c.line, borderRadius: radius.control, paddingHorizontal: 12, minHeight: 34, justifyContent: "center" }}
     >
-      <T w={on ? "semibold" : "medium"} size={14} color={on ? c.onViolet : c.mute}>{label}</T>
+      <T w={on ? "semibold" : "medium"} size={13} color={on ? c.onViolet : c.mute}>{label}</T>
     </Pressable>
   );
 }
@@ -92,7 +92,7 @@ export function Input({ style, ...rest }: TextInputProps & { style?: StyleProp<T
       placeholderTextColor={c.mute}
       {...rest}
       style={[{ fontFamily: font.regular, fontSize: 16, color: c.ink, backgroundColor: c.soft, borderRadius: radius.control,
-        paddingHorizontal: 14, paddingVertical: 11, minHeight: 46 }, style]}
+        paddingHorizontal: 12, paddingVertical: 10, minHeight: 42 }, style]}
     />
   );
 }

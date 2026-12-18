@@ -40,27 +40,27 @@ export function ReviewCarousel() {
         <IconButton name="right" label="다음 카드" onPress={() => go(i + 1)} />
       </View>}>복습 카드</H2>
       <Pressable onHoverIn={() => setPaused(true)} onHoverOut={() => setPaused(false)} onPressIn={() => setPaused(true)} onPressOut={() => setPaused(false)}
-        style={{ backgroundColor: c.violet, borderRadius: 16, padding: 18, overflow: "hidden" }} onLayout={(e) => setW(e.nativeEvent.layout.width - 36)}>
+        style={{ backgroundColor: c.violet, borderRadius: 12, padding: 14, overflow: "hidden" }} onLayout={(e) => setW(e.nativeEvent.layout.width - 28)}>
         {!list.length ? (
-          <View style={{ backgroundColor: c.shell, borderRadius: 16, padding: 28 }}>
+          <View style={{ backgroundColor: c.shell, borderRadius: 8, padding: 22 }}>
             <T w="semibold" size={20}>{loading ? "불러오는 중…" : "첫 표현을 추가해 보세요"}</T>
             <T color={c.mute}>저장한 표현이 여기서 하나씩 넘어가요.</T>
           </View>
         ) : (
           <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={(e) => w && setI(Math.round(e.nativeEvent.contentOffset.x / w))}
-            style={{ borderRadius: 16 }}>
+            style={{ borderRadius: 12 }}>
             {list.map((x) => {
               const ex = x.expressions?.examples?.[0];
               return (
                 <View key={x.id} style={{ width: w || 300, flexDirection: (w || 300) > 640 ? "row" : "column", gap: 12 }}>
-                  <View style={{ flex: 1, padding: 18, minHeight: 140, justifyContent: "center", gap: 10 }}>
-                    <View style={{ alignSelf: "flex-start", backgroundColor: "rgba(255,255,255,0.18)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3 }}>
-                      <T w="semibold" size={12} color="#fff">{x.starred ? "헷갈림" : isDue(x) ? "오늘 복습" : "복습"}</T>
+                  <View style={{ flex: 1, padding: 14, minHeight: 120, justifyContent: "center", gap: 8 }}>
+                    <View style={{ alignSelf: "flex-start", backgroundColor: "rgba(255,255,255,0.2)", borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 }}>
+                      <T w="semibold" size={11} color="#fff">{x.starred ? "헷갈림" : isDue(x) ? "오늘 복습" : "복습"}</T>
                     </View>
-                    <T w="bold" size={28} color="#fff" style={{ letterSpacing: -0.6, lineHeight: 34 }}>{x.phrase}</T>
+                    <T w="bold" size={26} color="#fff" style={{ letterSpacing: -0.8, lineHeight: 32 }}>{x.phrase}</T>
                   </View>
-                  <View style={{ flex: 1.6, backgroundColor: c.shell, borderRadius: 14, padding: 22, gap: 6, justifyContent: "center" }}>
+                  <View style={{ flex: 1.6, backgroundColor: c.shell, borderRadius: 8, padding: 18, gap: 6, justifyContent: "center" }}>
                     <T w="semibold" size={17}>{meaningOf(x) || "뜻 없음"}</T>
                     {!!ex && <T size={15}>{ex.en}{"\n"}<T size={14} color={c.mute}>{ex.ko}</T></T>}
                     {!!x.expressions?.nuance_ko && <T size={13} color={c.mute}>{x.expressions.nuance_ko}</T>}
@@ -71,9 +71,9 @@ export function ReviewCarousel() {
           </ScrollView>
         )}
         {list.length > 1 && (
-          <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 14 }}>
+          <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 12 }}>
             {list.map((x, k) => (
-              <View key={x.id} style={{ height: 7, width: k === i ? 22 : 7, borderRadius: 4, backgroundColor: k === i ? "#fff" : "rgba(255,255,255,0.35)" }} />
+              <View key={x.id} style={{ height: 5, width: k === i ? 16 : 5, borderRadius: 3, backgroundColor: k === i ? "#fff" : "rgba(255,255,255,0.35)" }} />
             ))}
           </View>
         )}

@@ -36,8 +36,8 @@ export function RealSentences() {
               {!!e.ko && <T size={13} color={c.mute}>{e.ko}</T>}
               {!!e.source_ref && <T size={12} color={c.mute} onPress={() => Linking.openURL(e.source_ref!)}>Tatoeba · {e.license} ↗</T>}
             </View>
-            <View style={{ borderRadius: 20, alignSelf: "flex-start", backgroundColor: c.pink }}>
-              <IconButton name={on ? "check" : "plus"} label={on ? "저장됨" : "예문 Library에 저장"} size={38} color={c.pinkD}
+            <View style={{ borderRadius: 8, alignSelf: "flex-start", backgroundColor: c.pink }}>
+              <IconButton name={on ? "check" : "plus"} label={on ? "저장됨" : "예문 Library에 저장"} size={32} color={c.pinkD}
                 onPress={on ? undefined : () => addSentence({ sentence: e.en, phrase: e.phrase, source: "Tatoeba", url: e.source_ref, license: e.license })} />
             </View>
           </View>

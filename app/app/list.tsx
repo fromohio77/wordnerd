@@ -46,7 +46,7 @@ export default function List() {
 
       <AddForm compact />
 
-      <View style={[{ borderRadius: 16, overflow: "hidden", backgroundColor: c.shell }, shadow]}>
+      <View style={[{ borderRadius: 12, overflow: "hidden", backgroundColor: c.shell, borderWidth: 1, borderColor: c.line }, shadow]}>
         {wide && (
           <View style={{ flexDirection: "row", backgroundColor: c.soft, borderBottomWidth: 1, borderColor: c.line, paddingVertical: 10, paddingHorizontal: 8 }}>
             <View style={{ flexDirection: "row", flex: cols.phrase }}>
@@ -104,7 +104,7 @@ export default function List() {
       </View>
 
       {!!undo && (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, alignSelf: "center", backgroundColor: c.ink, borderRadius: 16, paddingLeft: 16, padding: 6 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, alignSelf: "center", backgroundColor: c.ink, borderRadius: 12, paddingLeft: 16, padding: 6 }}>
           <T color={c.shell} size={14}>"{undo.phrase}" 삭제했어요</T>
           <Button label="되돌리기" small kind="primary" onPress={() => { restoreWord(undo); setUndo(null); }} />
         </View>

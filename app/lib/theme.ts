@@ -1,40 +1,40 @@
 import { Platform, useColorScheme, ViewStyle } from "react-native";
 
-// wordnerd palette: vivid blue as the main color, navy for weight, coral/peach as the warm accent.
+// wordnerd palette: lavender primary, deep plum ink, pink accent. Small radii, typographic hierarchy.
 // (Key names are kept from the first version so screens don't need renaming: `violet` = primary.)
 const light = {
-  bg: "#f4f6fb",
+  bg: "#f6f5fb",
   shell: "#ffffff",
-  soft: "#f1f3f8",
-  ink: "#1b2340",
-  mute: "#7a8199",
-  line: "#e3e7f0",
-  violet: "#2f6bff",   // primary
-  lav: "#e8efff",      // primary tint
-  navy: "#1b2340",
-  navySoft: "#2a3457",
-  mintD: "#17a27a",
-  pink: "#ffebe3",     // peach
-  pinkD: "#ff6b4a",    // coral
-  creamD: "#f5a524",
+  soft: "#f3f2f8",
+  ink: "#1e1b2e",
+  mute: "#8a86a0",
+  line: "#e8e5f2",
+  violet: "#7b6cf0",   // primary (lavender)
+  lav: "#eeeafc",      // primary tint
+  navy: "#1e1b2e",
+  navySoft: "#2c2742",
+  mintD: "#4ea688",
+  pink: "#fbe8f6",
+  pinkD: "#cf6db7",
+  creamD: "#c9a24f",
   onViolet: "#ffffff",
 };
 const dark: typeof light = {
-  bg: "#0f1424",
-  shell: "#171d31",
-  soft: "#1f2640",
-  ink: "#eef1fa",
-  mute: "#9aa2bd",
-  line: "#2a3352",
-  violet: "#5b8cff",
-  lav: "#1f2b4f",
-  navy: "#0b1020",
-  navySoft: "#1a2240",
-  mintD: "#4fd1a5",
-  pink: "#3a2420",
-  pinkD: "#ff8a6e",
-  creamD: "#f7bd4f",
-  onViolet: "#ffffff",
+  bg: "#15131d",
+  shell: "#1d1a27",
+  soft: "#24202f",
+  ink: "#efecf7",
+  mute: "#9a95ad",
+  line: "#332d42",
+  violet: "#a89cff",
+  lav: "#2c2742",
+  navy: "#0f0d16",
+  navySoft: "#24202f",
+  mintD: "#7fd3b6",
+  pink: "#3a2437",
+  pinkD: "#ef9edb",
+  creamD: "#e7c886",
+  onViolet: "#15131d",
 };
 export type Colors = typeof light;
 
@@ -42,12 +42,12 @@ export function useColors(): Colors {
   return useColorScheme() === "dark" ? dark : light;
 }
 
-export const radius = { card: 16, control: 12, chip: 10 };
+export const radius = { card: 12, control: 10, chip: 6 };
 
 /** Soft card shadow (iOS/web) with an Android elevation fallback. */
 export const shadow = (Platform.OS === "web"
-  ? { boxShadow: "0 6px 24px rgba(27,35,64,0.07)" }
-  : { shadowColor: "#1b2340", shadowOpacity: 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }) as ViewStyle;
+  ? { boxShadow: "0 1px 2px rgba(30,27,46,0.04), 0 4px 16px rgba(30,27,46,0.05)" }
+  : { shadowColor: "#1e1b2e", shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 2 }) as ViewStyle;
 
 export const font = {
   regular: "Pretendard-Regular",

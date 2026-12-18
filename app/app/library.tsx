@@ -43,7 +43,7 @@ export default function Library() {
         <Button label="추가" kind="primary" onPress={add} loading={busy} />
       </View>
 
-      <View style={[{ borderRadius: 16, overflow: "hidden", backgroundColor: c.shell }, shadow]}>
+      <View style={[{ borderRadius: 12, overflow: "hidden", backgroundColor: c.shell, borderWidth: 1, borderColor: c.line }, shadow]}>
         {wide && (
           <View style={{ flexDirection: "row", backgroundColor: c.soft, borderBottomWidth: 1, borderColor: c.line, paddingVertical: 10, paddingHorizontal: 8 }}>
             {(["문장", "표현", "출처", "저장일"] as const).map((h, i) => (

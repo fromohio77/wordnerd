@@ -28,7 +28,7 @@ export function Recommendations() {
         return (
           <View key={r.expression_id} style={{ flexDirection: "row", gap: 12, paddingVertical: 14, borderTopWidth: k ? 1.5 : 0, borderColor: c.line }}>
             <View style={{ flex: 1, gap: 2 }}>
-              <T w="semibold" size={18} style={{ letterSpacing: -0.2 }}>{r.phrase}</T>
+              <T w="bold" size={18} style={{ letterSpacing: -0.4 }}>{r.phrase}</T>
               <T size={14}>{r.meaning_ko}</T>
               {!!r.example && (
                 <T size={13} color={c.mute}>
@@ -44,9 +44,9 @@ export function Recommendations() {
                 </View>
               )}
             </View>
-            <View style={{ backgroundColor: c.lav, borderRadius: 20, alignSelf: "flex-start" }}>
+            <View style={{ backgroundColor: c.lav, borderRadius: 8, alignSelf: "flex-start" }}>
               {saving === r.expression_id ? <ActivityIndicator color={c.violet} style={{ width: 40, height: 40 }} /> :
-                <IconButton name={done ? "check" : "plus"} label={done ? "저장됨" : "단어장에 저장"} size={40}
+                <IconButton name={done ? "check" : "plus"} label={done ? "저장됨" : "단어장에 저장"} size={32}
                   color={c.violet} onPress={done ? undefined : () => save(r)} />}
             </View>
           </View>

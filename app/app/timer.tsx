@@ -49,7 +49,7 @@ export default function Timer() {
   const col = mode === "focus" ? c.violet : c.mintD;
 
   return (
-    <View style={{ maxWidth: 520, width: "100%", alignSelf: "center", alignItems: "center", gap: 18, backgroundColor: c.shell, borderRadius: 16, padding: 28, ...shadow }}>
+    <View style={{ maxWidth: 520, width: "100%", alignSelf: "center", alignItems: "center", gap: 18, backgroundColor: c.shell, borderRadius: 12, padding: 28, ...shadow }}>
       <View style={{ flexDirection: "row", gap: 6 }}>
         {PRESETS.map(([l], k) => <Chip key={l} label={`${l}분`} on={p === k} onPress={() => { setP(k); reset("focus", k); }} />)}
       </View>

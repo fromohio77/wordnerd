@@ -14,15 +14,15 @@ export function Dropdown<K extends string>({ value, options, onChange, label }: 
   return (
     <View style={{ zIndex: 10 }}>
       <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityLabel={`${label}: ${cur}`}
-        style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 14,
-          borderWidth: 1.5, borderColor: c.line, backgroundColor: c.shell }}>
+        style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 38, paddingHorizontal: 12, borderRadius: 14,
+          borderWidth: 1, borderColor: c.line, backgroundColor: c.shell }}>
         <T size={13} color={c.mute}>{label}</T>
         <T w="semibold" size={15}>{cur}</T>
         <Icon name="down" size={16} color={c.mute} />
       </Pressable>
       {open && (
-        <View style={{ position: "absolute", top: 50, right: 0, minWidth: 150, backgroundColor: c.shell, borderRadius: 14,
-          borderWidth: 1.5, borderColor: c.line, padding: 6, shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 16, elevation: 4 }}>
+        <View style={{ position: "absolute", top: 44, right: 0, minWidth: 150, backgroundColor: c.shell, borderRadius: 14,
+          borderWidth: 1, borderColor: c.line, padding: 6, shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 16, elevation: 4 }}>
           {options.map(([k, l]) => (
             <Pressable key={k} onPress={() => { onChange(k); setOpen(false); }} accessibilityRole="menuitem"
               style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10,
