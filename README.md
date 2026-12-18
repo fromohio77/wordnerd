@@ -68,7 +68,7 @@ cd wordnerd/app && npm install
 ```bash
 npx supabase login
 npx supabase link --project-ref <project-ref>     # the xxxx part of the project URL
-npx supabase db push                               # applies supabase/migrations/*.sql
+npx supabase db push --remote                      # applies supabase/migrations/*.sql to the online project
 ```
 ✅ Check: in the dashboard's **Table Editor** you see `expressions`, `examples`, `user_words`, `reviews`, `saved_sentences`, etc.
 
