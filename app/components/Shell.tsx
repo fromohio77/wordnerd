@@ -73,10 +73,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <IconButton name="logout" label="로그아웃" onPress={signOut} />
             </View>
           )}
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: wide ? 32 : 18, paddingLeft: wide ? 8 : 18, paddingBottom: 40, maxWidth: 1180, width: "100%" }}
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: wide ? 32 : 18, paddingLeft: wide ? 16 : 18, paddingBottom: 40 }}
             keyboardShouldPersistTaps="handled">
-            {header}
-            {children}
+            {/* content column: centered, capped width on large screens */}
+            <View style={{ width: "100%", maxWidth: 1280, alignSelf: "center" }}>
+              {header}
+              {children}
+            </View>
           </ScrollView>
         </View>
         {!wide && (
