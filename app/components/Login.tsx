@@ -48,8 +48,8 @@ export function Login() {
           </>
         ) : (
           <>
-            <T size={14}>{email}로 보낸 6자리 코드를 입력하세요.</T>
-            <Input value={code} onChangeText={setCode} placeholder="123456" keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} onSubmitEditing={verify} />
+            <T size={14}>{email}로 보낸 코드(6~8자리)를 입력하세요.</T>
+            <Input value={code} onChangeText={setCode} placeholder="123456" keyboardType="number-pad" autoComplete="one-time-code" maxLength={8} onSubmitEditing={verify} />
             <Button label="로그인" kind="primary" onPress={verify} loading={busy} />
             <Button label="이메일 다시 입력" kind="ghost" onPress={() => { setStep("email"); setCode(""); }} />
           </>

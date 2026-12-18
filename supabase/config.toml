@@ -14,7 +14,7 @@ additional_redirect_urls = ["wordnerd://"]
 
 [auth.email]
 enabled = true
-# Users sign in with a 6-digit code sent by email (works the same on iOS and web, no deep links needed).
+# Users sign in with a code sent by email (the app accepts 6-8 digits) (works the same on iOS and web, no deep links needed).
 otp_length = 6
 otp_expiry = 600
 
