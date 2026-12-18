@@ -1,0 +1,25 @@
+# Minimal Supabase CLI config. `supabase init` would generate a fuller one; these are the parts this project relies on.
+project_id = "wordnerd"
+
+[api]
+port = 54321
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+site_url = "http://localhost:8081"
+additional_redirect_urls = ["wordnerd://"]
+
+[auth.email]
+enable_signup = true
+# Users sign in with a 6-digit code sent by email (works the same on iOS and web, no deep links needed).
+otp_length = 6
+otp_expiry = 600
+
+[functions.enrich]
+verify_jwt = true
+
+[functions.recommend]
+verify_jwt = true
