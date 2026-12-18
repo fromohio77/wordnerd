@@ -17,18 +17,53 @@
 
 ## 2. Adding an expression (meaning/example auto-fill)
 
+Decided Dec 2026: save first, fill in the background; free sources only on the free plan; LLM only on a future paid plan; a meaning a user types is kept in their own list only.
+
 ```
-Input box ──▶ enrich function
-  1) parseLines: split lines, strip "예)"·"-"·numbering, split "phrase: meaning" at the first colon, dedupe
-  2) normalize: lowercase, unify quotes, collapse spaces, strip trailing punctuation (same rule in SQL, TS and Python)
-  3) catalog lookup: exact normalized match → else trigram similarity ≥ 0.55 (absorbs typos and small variants)
-  4) misses: if an operator API key exists, one batched LLM call (10 at a time)
-             → written to the shared catalog (source='llm') with an embedding → next time it's served free from the catalog
-             per-user daily cap (llm_usage)
-  5) user_words upsert (the user's own meaning wins over the catalog meaning)
+App: "추가"
+  └▶ enrich (Edge Function, synchronous, < 300 ms)
+       1) parseLines → splitMeaning ("phrase: 뜻", "phrase (뜻)", "phrase - 뜻")
+       2) normalize + placeholder folding ("at 3pm" / "at XXpm" → "at [time]")
+       3) catalog lookup (exact → trigram ≥ 0.55)
+            hit  → user_words row saved with expression_id, status = 'done'
+            miss → user_words row saved with status = 'filling', and one job sent to the queue
+                   (one job per normalized phrase: a second user adding the same phrase joins the same job)
+
+Queue: Supabase Queues (pgmq) "enrich_jobs"
+  └▶ enrich-worker (Edge Function) — invoked right after enqueue, and by Supabase Cron every minute for retries
+       for each job, cheapest source first, stop when enough is found:
+         a) Wiktionary REST  /api/rest_v1/page/definition/{term}   English definitions + examples   (CC BY-SA, cache OK with attribution)
+         b) Tatoeba API (api.tatoeba.org, not the deprecated api_v0)  real sentences with Korean translations (CC BY)
+         c) Merriam-Webster Learner's  — free key is NON-COMMERCIAL only, 1,000 queries/day:
+               shown live to the requesting user only, never written to the shared catalog; switched off if the app goes commercial
+         d) LLM (Korean meaning + nuance, grounded on a/b output) — only when the user's plan = 'pro' and the monthly budget has room
+       write: expressions (source = wiktionary / tatoeba / llm, source_url), examples, embedding
+       then:  user_words.expression_id set, status = 'done' (or 'not_found' after all sources miss)
+       failures: retried up to 3 times with backoff, then moved to enrich_dead for a look
+
+App: subscribed to its own user_words rows via Supabase Realtime → "채우는 중…" turns into the meaning without a reload
 ```
-- "Multiple lines at once" is just steps 1 and 4 (line parsing + batching). It isn't an AI feature.
-- Every meaning and example keeps its `source` (`wiktionary`/`tatoeba`/`manual`/`llm`), so you can always tell whether it came from a dictionary/corpus or was generated.
+
+What the user sees per outcome:
+| Outcome | Meaning column |
+|---|---|
+| catalog hit | Korean meaning + nuance |
+| Wiktionary/Tatoeba hit, free plan | English definition, plus Korean-translated real sentences in the example column; "뜻 직접 적기" link |
+| nothing found | "사전에 없어요 · 뜻 직접 적기" |
+| pro plan | Korean meaning + nuance from the LLM, cached in the shared catalog so every later user gets it free |
+
+Not used, and why:
+- **Naver Dictionary**: the current Naver search API (developers.naver.com / NAVER API HUB) offers encyclopedia search, not the English–Korean dictionary; scraping dic.naver.com is against its terms.
+- **Merriam-Webster in the shared catalog**: the free licence is for non-commercial use; storing and redistributing its text needs a commercial licence.
+- **Papago (machine translation of English definitions)**: paid per character — a candidate for the pro plan alongside the LLM.
+
+Quality and safety:
+- A user's own meaning (pencil) is stored on their `user_words` row only — it never enters the shared catalog.
+- Every catalog entry shows a source badge (사전 / 예문 DB / AI). A "뜻이 이상해요" report on an entry puts it under review after a few reports.
+- Wikimedia asks API clients to send an identifying User-Agent; the worker sends `wordnerd/1.0 (contact email)` and caches results so the same term is never fetched twice.
+- Cost guard: `llm_usage` per-user daily cap + an app-wide monthly budget row; when exceeded, step d is skipped and the job ends as a free-plan result.
+
+Schema changes this needs: `user_words.status` (`done|filling|not_found`), `user_words.definition_en` (for MW results that may not be cached), `settings.plan` (`free|pro`), `enrich_jobs` queue + `enrich_dead`, `catalog_reports`.
 
 ## 3. Recommendations: content-based + MMR
 
@@ -64,7 +99,8 @@ No LLM. Logic in `supabase/functions/recommend` and the SQL `recommend_candidate
 | Wiktionary (via kaikki.org Wiktextract) | CC BY-SA | Source URL kept per expression (`source_url`). If you change and redistribute definitions, ShareAlike applies → check before a commercial launch |
 | Tatoeba sentences | CC BY 2.0 FR | Sentence page link + license shown next to each example |
 | Pretendard font | SIL OFL 1.1 | `app/assets/fonts/PRETENDARD-LICENSE.txt` |
-| LLM-generated text | Under the API provider's terms | Marked `source='llm'`, can be reviewed and replaced |
+| Merriam-Webster API | Free for non-commercial use, 1,000 queries/day per key | Shown live only, never stored in the shared catalog; needs a commercial licence before a paid launch |
+| LLM-generated text | Under the API provider's terms | Pro plan only. Marked `source='llm'`, can be reviewed and replaced |
 
 News/subtitle corpora (e.g. OpenSubtitles) can be added once licensing is confirmed.
 
